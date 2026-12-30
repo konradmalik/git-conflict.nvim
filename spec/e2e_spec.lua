@@ -76,4 +76,45 @@ describe("in repo with conflicts", function()
             },
         }, actual_qflist)
     end)
+
+    it("keeps the previous quickfix list", function()
+        -- arrange
+        vim.cmd.edit(working_directory .. "/conflict-test/new.lua")
+        vim.fn.setqflist({}, " ", { title = "previous" })
+
+        -- act
+        commands.send_conflicts_to_qf()
+        vim.wait(5000, function() return #vim.fn.getqflist() > 0 end)
+
+        -- assert
+        assert.are.same("Git Conflicts", vim.fn.getqflist({ title = 0 }).title)
+        vim.cmd("silent colder")
+        assert.are.same("previous", vim.fn.getqflist({ title = 0 }).title)
+    end)
+end)
+
+describe("in repo without conflicts", function()
+    after_each(function() utils.close_buffers_except_initial() end)
+
+    it("notifies and leaves the quickfix list alone", function()
+        -- arrange
+        local repo = vim.fn.tempname()
+        vim.fn.mkdir(repo, "p")
+        assert.are.same(0, vim.system({ "git", "init" }, { cwd = repo }):wait().code)
+        vim.cmd.edit(repo .. "/new.lua")
+        vim.fn.setqflist({}, " ", { title = "previous" })
+        local message
+        local notify = vim.notify
+        vim.notify = function(msg) message = msg end
+        finally(function() vim.notify = notify end)
+
+        -- act
+        commands.send_conflicts_to_qf()
+        vim.wait(5000, function() return message ~= nil end)
+
+        -- assert
+        assert.are.same("git-conflict: no conflicts", message)
+        assert.are.same("previous", vim.fn.getqflist({ title = 0 }).title)
+        assert.are.same(0, vim.fn.getqflist({ winid = 0 }).winid)
+    end)
 end)

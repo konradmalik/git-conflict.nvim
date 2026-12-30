@@ -49,7 +49,11 @@ local setqflist = function(bufnr)
                 return
             end
             local items = to_qf_items(vim.split(obj.stdout, "\n", { trimempty = true }), git_root)
-            vim.fn.setqflist({}, "r", { title = "Git Conflicts", items = items })
+            if #items == 0 then
+                vim.notify("git-conflict: no conflicts", vim.log.levels.INFO)
+                return
+            end
+            vim.fn.setqflist({}, " ", { title = "Git Conflicts", items = items })
             vim.cmd("copen")
         end)
     )
