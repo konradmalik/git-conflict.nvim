@@ -103,7 +103,7 @@ function M.set_highlights(highlights, default)
         },
     }
     for _, g in ipairs(groups) do
-        local bg = vim.api.nvim_get_hl(0, { name = g.src }).bg or g.fallback
+        local bg = vim.api.nvim_get_hl(0, { name = g.src, link = false }).bg or g.fallback
         vim.api.nvim_set_hl(0, g.hl, { bg = bg, default = default })
         vim.api.nvim_set_hl(0, g.label, { bg = bg, bold = true, default = default })
     end

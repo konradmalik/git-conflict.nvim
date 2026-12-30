@@ -223,6 +223,18 @@ describe("setup", function()
         local expected_bg = vim.api.nvim_get_hl(0, { name = "Search" }).bg
         assert.are.same(expected_bg, vim.api.nvim_get_hl(0, { name = "GitConflictCurrent" }).bg)
     end)
+
+    it("resolves linked highlights", function()
+        -- arrange
+        vim.api.nvim_set_hl(0, "TestTarget", { bg = 0x112233 })
+        vim.api.nvim_set_hl(0, "TestLink", { link = "TestTarget" })
+
+        -- act
+        gc.setup({ highlights = { current = "TestLink" } })
+
+        -- assert
+        assert.are.same(0x112233, vim.api.nvim_get_hl(0, { name = "GitConflictCurrent" }).bg)
+    end)
 end)
 
 describe("refresh", function()
