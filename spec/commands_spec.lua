@@ -185,4 +185,16 @@ describe("in buffer with conflicts", function()
         local actual_position = vim.api.nvim_win_get_cursor(winnr)
         assert.are.same({ 4, 0 }, actual_position)
     end)
+
+    it("does not stop at longer markers of a nested conflict", function()
+        -- arrange
+        vim.api.nvim_buf_set_lines(bufnr, 6, 7, true, { "<<<<<<<<< nested" })
+        vim.api.nvim_win_set_cursor(winnr, { 4, 0 })
+
+        -- act
+        cmds.buf_next_conflict()
+
+        -- assert
+        assert.are.same({ 4, 0 }, vim.api.nvim_win_get_cursor(winnr))
+    end)
 end)

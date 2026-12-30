@@ -1,6 +1,6 @@
 local gc = require("git-conflict")
 local parser = require("git-conflict.parser")
-local conflict_marker = require("git-conflict.markers").conflict_start
+local conflict_marker = require("git-conflict.markers").conflict_start_vim
 
 ---@param bufnr integer
 ---@param section Range

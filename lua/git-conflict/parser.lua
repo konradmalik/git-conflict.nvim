@@ -56,7 +56,7 @@ end
 local function buf_detect_conflicts(bufnr)
     -- finding the start marker in C is much cheaper than parsing every line in lua,
     -- so most buffers (without conflicts) never get their lines copied
-    local starts = vim.fn.matchbufline(bufnr, markers.conflict_start, 1, "$")
+    local starts = vim.fn.matchbufline(bufnr, markers.conflict_start_vim, 1, "$")
     if #starts == 0 then return {} end
     -- matchbufline lines are 1-based
     local offset = starts[1].lnum - 1

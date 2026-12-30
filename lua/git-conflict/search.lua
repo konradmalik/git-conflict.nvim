@@ -1,4 +1,4 @@
-local conflict_marker = require("git-conflict.markers").conflict_start
+local conflict_marker = require("git-conflict.markers").conflict_start_ere
 
 ---@param conflicts string[] git grep output lines
 ---@param root string repo root used to resolve repo-relative filenames
@@ -34,6 +34,7 @@ local setqflist = function(bufnr)
             "-I", -- skip binary files, they print no line numbers
             "--full-name",
             "--line-number",
+            "--extended-regexp",
             conflict_marker,
         },
         {
