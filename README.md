@@ -38,11 +38,23 @@ Exemplary usage in my Neovim configuration:
 
 ```lua
 local opts_with_desc = function(desc) return { desc = "[GitConflict] " .. desc } end
-local function buf_opts_with_desc(bufnr, desc)
-    local opts = opts_with_desc(desc)
-    opts.buffer = bufnr
-    return opts
-end
+
+local choices = {
+    {
+        name = "Ours",
+        key = "o",
+        fn = "buf_conflict_choose_current",
+        desc = "Choose ours (current/HEAD/LOCAL)",
+    },
+    {
+        name = "Theirs",
+        key = "t",
+        fn = "buf_conflict_choose_incoming",
+        desc = "Choose theirs (incoming/REMOTE)",
+    },
+    { name = "Both", key = "b", fn = "buf_conflict_choose_both", desc = "Choose both" },
+    { name = "None", key = "n", fn = "buf_conflict_choose_none", desc = "Choose none" },
+}
 
 vim.keymap.set(
     "n",
@@ -67,60 +79,14 @@ vim.api.nvim_create_autocmd("User", {
     group = vim.api.nvim_create_augroup("OnGitConflict", { clear = true }),
     pattern = "GitConflict",
     callback = function(args)
-        local cmd = require("git-conflict.commands")
         local buf = args.buf
-
-        vim.api.nvim_buf_create_user_command(
-            buf,
-            "ConflictChooseOurs",
-            function() cmd.buf_conflict_choose_current(buf) end,
-            opts_with_desc("Choose ours (current/HEAD/LOCAL)")
-        )
-        vim.keymap.set(
-            "n",
-            "<leader>co",
-            function() cmd.buf_conflict_choose_current(buf) end,
-            buf_opts_with_desc(buf, "Choose ours (current/HEAD/LOCAL)")
-        )
-
-        vim.api.nvim_buf_create_user_command(
-            buf,
-            "ConflictChooseTheirs",
-            function() cmd.buf_conflict_choose_incoming(buf) end,
-            opts_with_desc("Choose theirs (incoming/REMOTE)")
-        )
-        vim.keymap.set(
-            "n",
-            "<leader>ct",
-            function() cmd.buf_conflict_choose_incoming(buf) end,
-            buf_opts_with_desc(buf, "Choose theirs (incoming/REMOTE)")
-        )
-
-        vim.api.nvim_buf_create_user_command(
-            buf,
-            "ConflictChooseBoth",
-            function() cmd.buf_conflict_choose_both(buf) end,
-            opts_with_desc("Choose both")
-        )
-        vim.keymap.set(
-            "n",
-            "<leader>cb",
-            function() cmd.buf_conflict_choose_both(buf) end,
-            buf_opts_with_desc(buf, "Choose both")
-        )
-
-        vim.api.nvim_buf_create_user_command(
-            buf,
-            "ConflictChooseNone",
-            function() cmd.buf_conflict_choose_none(buf) end,
-            opts_with_desc("Choose none")
-        )
-        vim.keymap.set(
-            "n",
-            "<leader>cn",
-            function() cmd.buf_conflict_choose_none(buf) end,
-            buf_opts_with_desc(buf, "Choose none")
-        )
+        for _, choice in ipairs(choices) do
+            local function choose() require("git-conflict.commands")[choice.fn](buf) end
+            local opts = opts_with_desc(choice.desc)
+            vim.api.nvim_buf_create_user_command(buf, "ConflictChoose" .. choice.name, choose, opts)
+            opts.buffer = buf
+            vim.keymap.set("n", "<localleader>c" .. choice.key, choose, opts)
+        end
     end,
 })
 ```
