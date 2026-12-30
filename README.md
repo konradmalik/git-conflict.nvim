@@ -34,6 +34,10 @@ This plugin defines a `GitConflict` `User` event that is triggered on every `M.r
 
 It's useful to define other buffer-specific commands, autocommands or keymaps based on that event.
 
+Buffers are refreshed when they are read or written, and after choosing a side. Other changes, including undoing a
+choice, do not refresh highlights and diagnostics until the next write. To update them right away, call
+`require("git-conflict").refresh()`.
+
 Exemplary usage in my Neovim configuration:
 
 ```lua
