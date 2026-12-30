@@ -111,7 +111,7 @@ Useful functions can be imported and used via `require("git-conflict.commands")`
 
 ## Development
 
-Enter the devshell with `nix develop` (or direnv, see `.envrc`). It links a generated `.luarc.json` for
+Enter the devshell with `nix develop` (or direnv). It links a generated `.luarc.json` for
 lua-language-server.
 
 ```bash
