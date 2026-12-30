@@ -45,13 +45,21 @@ local function with_current_conflict(bufnr, action)
     vim.notify("no conflict at that line", vim.log.levels.WARN)
 end
 
+---Moves by [count] conflicts, remembers the starting position in the jumplist
+---@param flags string search() flags
+local function jump(flags)
+    for i = 1, vim.v.count1 do
+        vim.fn.search(conflict_marker, i == 1 and flags .. "s" or flags)
+    end
+end
+
 local M = {}
 
----find next conflict in the current buffer
-M.buf_next_conflict = function() vim.fn.search(conflict_marker, "w") end
+---find [count] next conflict in the current buffer
+M.buf_next_conflict = function() jump("w") end
 
----find previous conflict in the current buffer
-M.buf_prev_conflict = function() vim.fn.search(conflict_marker, "bw") end
+---find [count] previous conflict in the current buffer
+M.buf_prev_conflict = function() jump("bw") end
 
 ---send all conflicts in the repo to QF list
 M.send_conflicts_to_qf = function() require("git-conflict.search").setqflist(0) end

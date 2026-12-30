@@ -197,4 +197,20 @@ describe("in buffer with conflicts", function()
         -- assert
         assert.are.same({ 4, 0 }, vim.api.nvim_win_get_cursor(winnr))
     end)
+
+    it("moves by count and remembers the starting position", function()
+        -- arrange
+        vim.api.nvim_buf_set_lines(bufnr, -1, -1, true, { "<<<<<<<", "<<<<<<<" })
+        vim.keymap.set("n", "]x", cmds.buf_next_conflict, { buffer = bufnr })
+        vim.keymap.set("n", "[x", cmds.buf_prev_conflict, { buffer = bufnr })
+        vim.api.nvim_win_set_cursor(winnr, { 2, 0 })
+
+        -- act & assert
+        vim.cmd("normal 3]x")
+        assert.are.same({ 13, 0 }, vim.api.nvim_win_get_cursor(winnr))
+        vim.cmd("normal! ``")
+        assert.are.same({ 2, 0 }, vim.api.nvim_win_get_cursor(winnr))
+        vim.cmd("normal 2[x")
+        assert.are.same({ 12, 0 }, vim.api.nvim_win_get_cursor(winnr))
+    end)
 end)
