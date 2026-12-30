@@ -1,13 +1,13 @@
 local conflict_marker = require("git-conflict.markers").conflict_start_ere
 
----@param conflicts string[] git grep output lines
+---@param conflicts string[] git grep --null output lines
 ---@param root string repo root used to resolve repo-relative filenames
 ---@return vim.quickfix.entry[]
 local to_qf_items = function(conflicts, root)
     ---@type vim.quickfix.entry[]
     local qf_entries = {}
     for _, conflict in ipairs(conflicts) do
-        local filename, line = conflict:match("^(.-):(%d+):")
+        local filename, line = conflict:match("^(.-)%z(%d+)")
         table.insert(qf_entries, {
             filename = vim.fs.joinpath(root, filename),
             lnum = tonumber(line),
@@ -32,6 +32,7 @@ local setqflist = function(bufnr)
             "grep",
             "--no-color",
             "-I", -- skip binary files, they print no line numbers
+            "--null", -- do not quote special characters in filenames
             "--full-name",
             "--line-number",
             "--extended-regexp",
